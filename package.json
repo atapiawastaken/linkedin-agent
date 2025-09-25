@@ -1,0 +1,49 @@
+{
+  "name": "boilerplate-app",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "quickstart": "pnpm infra:start && pnpm db:setup && pnpm dev",
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "start": "turbo start",
+    "lint": "turbo lint",
+    "lint:fix": "turbo lint --fix",
+    "type-check": "tsc --noEmit",
+    "check": "npm run type-check && npm run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "vale": "vale README.md CONTRIBUTING.md apps/*/README.md packages/*/README.md",
+    "clean": "rm -rf node_modules && rm -rf apps/*/node_modules && rm -rf packages/*/node_modules",
+    "infra:start": "docker-compose -f docker-compose.dev.yml up -d",
+    "infra:stop": "docker-compose -f docker-compose.dev.yml down",
+    "infra:restart": "docker-compose -f docker-compose.dev.yml restart",
+    "infra:logs": "docker-compose -f docker-compose.dev.yml logs -f",
+    "infra:reset": "docker-compose -f docker-compose.dev.yml down -v && docker-compose -f docker-compose.dev.yml up -d",
+    "infra:ps": "docker-compose -f docker-compose.dev.yml ps",
+    "db:connect": "docker-compose -f docker-compose.dev.yml exec postgres psql -U postgres -d boilerplate_db",
+    "db:reset": "docker-compose -f docker-compose.dev.yml exec postgres psql -U postgres -d boilerplate_db -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;' && docker-compose -f docker-compose.dev.yml exec postgres psql -U postgres -d boilerplate_db -f /docker-entrypoint-initdb.d/01-schema.sql",
+    "db:seed:workspace": "docker-compose -f docker-compose.dev.yml exec postgres psql -U postgres -d boilerplate_db -f /docker-entrypoint-initdb.d/02-workspace-seed.sql",
+    "db:seed:agents": "docker-compose -f docker-compose.dev.yml exec postgres psql -U postgres -d boilerplate_db -f /docker-entrypoint-initdb.d/03-agents-seed.sql",
+    "db:seed": "pnpm db:seed:workspace && pnpm db:seed:agents",
+    "db:setup": "pnpm db:reset && pnpm db:seed",
+    "db:clean": "docker-compose -f docker-compose.dev.yml exec postgres psql -U postgres -d boilerplate_db -c 'TRUNCATE TABLE agent_runs, tasks, agents, users, workspaces RESTART IDENTITY CASCADE;'",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:restart": "docker-compose restart",
+    "docker:reset": "docker-compose down -v && docker-compose up -d --build",
+    "docker:ps": "docker-compose ps"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/typescript-config": "workspace:*",
+    "prettier": "^3.5.3",
+    "turbo": "^2.5.6",
+    "typescript": "5.7.3"
+  },
+  "packageManager": "pnpm@10.15.1",
+  "engines": {
+    "node": ">=20"
+  }
+}

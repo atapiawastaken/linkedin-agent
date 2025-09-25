@@ -1,0 +1,19 @@
+{
+  "name": "@boilerplate/database",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Database schema and seed data for the boilerplate",
+  "main": "index.js",
+  "scripts": {
+    "db:reset": "psql $DATABASE_URL -f schema.sql",
+    "db:seed:workspace": "psql $DATABASE_URL -f workspace-seed.sql",
+    "db:seed:agents": "psql $DATABASE_URL -f agents-seed.sql",
+    "db:seed": "pnpm db:seed:workspace && pnpm db:seed:agents",
+    "db:setup": "pnpm db:reset && pnpm db:seed"
+  },
+  "files": [
+    "schema.sql",
+    "workspace-seed.sql",
+    "agents-seed.sql"
+  ]
+} 
